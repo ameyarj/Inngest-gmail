@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gmail Search - Inngest Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-card h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .search-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-form {
+            display: grid;
+            gap: 15px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .results-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .email-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .email-item:hover {
+            background: #e9ecef;
+        }
+
+        .email-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .email-from {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .email-date {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .email-subject {
+            font-weight: 500;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .email-snippet {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .error {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #efe;
+            border: 1px solid #cfc;
+            color: #3c3;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 800px;
+            margin: 50px auto;
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .email-body {
+            white-space: pre-wrap;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📧 Gmail Ingest Search Demo</h1>
+            <p>Powered by Inngest, Pica API, and Express</p>
+        </div>
+
+        <!-- Stats Card -->
+        <div class="stats-card">
+            <h2>📊 Storage Statistics</h2>
+            <div id="stats-loading" class="loading">Loading stats...</div>
+            <div id="stats-content" class="stats-grid" style="display: none;"></div>
+        </div>
+
+        <!-- Action Card -->
+        <div class="action-card">
+            <h2>🔄 Sync Actions</h2>
+            <div id="sync-message"></div>
+            <div class="button-group">
+                <button id="sync-100" onclick="syncEmails(100)">Sync 100 Emails</button>
+                <button id="sync-50" onclick="syncEmails(50)">Sync 50 Emails</button>
+                <button id="batch-sync" onclick="syncBatch()">Batch Sync (500 emails)</button>
+                <button onclick="createBackup()">Create Backup</button>
+                <button onclick="clearAllEmails()" style="background: #dc3545;">Clear All Emails</button>
+            </div>
+        </div>
+
+        <!-- Search Card -->
+        <div class="search-card">
+            <h2>🔍 Search Emails</h2>
+            <form id="search-form" class="search-form" onsubmit="searchEmails(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Keyword</label>
+                        <input type="text" name="keyword" placeholder="Search in subject, body, etc.">
+                    </div>
+                    <div class="form-group">
+                        <label>From</label>
+                        <input type="text" name="from" placeholder="Sender email">
+                    </div>
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <input type="text" name="subject" placeholder="Subject contains">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date From</label>
+                        <input type="date" name="dateFrom">
+                    </div>
+                    <div class="form-group">
+                        <label>Date To</label>
+                        <input type="date" name="dateTo">
+                    </div>
+                    <div class="form-group">
+                        <label>Results per page</label>
+                        <select name="limit">
+                            <option value="10">10</option>
+                            <option value="20" selected>20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <!-- Results Card -->
+        <div class="results-card">
+            <div class="results-header">
+                <h2>📬 Search Results</h2>
+                <span id="results-count"></span>
+            </div>
+            <div id="results-loading" class="loading" style="display: none;">Searching...</div>
+            <div id="results-content"></div>
+            <div id="pagination" class="pagination"></div>
+        </div>
+    </div>
+
+    <!-- Email Detail Modal -->
+    <div id="email-modal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Email Details</h2>
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let currentFilters = {};
+
+        window.onload = () => {
+            loadStats();
+            searchEmails();
+        };
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const stats = data.stats;
+                    document.getElementById('stats-loading').style.display = 'none';
+                    document.getElementById('stats-content').style.display = 'grid';
+                    document.getElementById('stats-content').innerHTML = `
+                        <div class="stat-item">
+                            <div class="stat-value">${stats.totalEmails}</div>
+                            <div class="stat-label">Total Emails</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${stats.topSenders.length}</div>
+                            <div class="stat-label">Unique Senders</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${stats.lastSync ? new Date(stats.lastSync).toLocaleDateString() : 'Never'}</div>
+                            <div class="stat-label">Last Sync</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${Math.round(stats.averageBodyLength)}</div>
+                            <div class="stat-label">Avg Body Length</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function syncEmails(count = 100) {
+            const messageDiv = document.getElementById('sync-message');
+            const buttons = document.querySelectorAll('.button-group button');
+            
+            buttons.forEach(btn => btn.disabled = true);
+            
+            messageDiv.innerHTML = '<div class="loading">Initiating sync... Check your terminal for progress.</div>';
+            
+            try {
+                const response = await fetch('/api/sync', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ count })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    messageDiv.innerHTML = `<div class="success">${data.message}. ${data.note}<br><br>⏳ Sync is running in the background. The page will auto-refresh stats every 5 seconds.</div>`;
+                    
+                    let refreshCount = 0;
+                    const refreshInterval = setInterval(() => {
+                        loadStats();
+                        searchEmails();
+                        refreshCount++;
+                        if (refreshCount >= 12) { 
+                            clearInterval(refreshInterval);
+                            messageDiv.innerHTML = '';
+                        }
+                    }, 5000);
+                } else {
+                    messageDiv.innerHTML = `<div class="error">Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                messageDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            } finally {
+                setTimeout(() => {
+                    buttons.forEach(btn => btn.disabled = false);
+                }, 3000);
+            }
+        }
+
+        async function syncBatch() {
+            const messageDiv = document.getElementById('sync-message');
+            const buttons = document.querySelectorAll('.button-group button');
+            
+            buttons.forEach(btn => btn.disabled = true);
+            
+            messageDiv.innerHTML = '<div class="loading">Initiating batch sync... Check your terminal for progress.</div>';
+            
+            try {
+                const response = await fetch('/api/sync/batch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ totalCount: 500, batchSize: 100 })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    messageDiv.innerHTML = `<div class="success">${data.message}. ${data.note}<br><br>⏳ Batch sync is running in the background. The page will auto-refresh stats every 5 seconds.</div>`;
+                    
+                    let refreshCount = 0;
+                    const refreshInterval = setInterval(() => {
+                        loadStats();
+                        searchEmails();
+                        refreshCount++;
+                        if (refreshCount >= 24) { 
+                            clearInterval(refreshInterval);
+                            messageDiv.innerHTML = '';
+                        }
+                    }, 5000);
+                } else {
+                    messageDiv.innerHTML = `<div class="error">Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                messageDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            } finally {
+                setTimeout(() => {
+                    buttons.forEach(btn => btn.disabled = false);
+                }, 3000);
+            }
+        }
+
+        async function createBackup() {
+            const messageDiv = document.getElementById('sync-message');
+            messageDiv.innerHTML = '<div class="loading">Creating backup...</div>';
+            
+            try {
+                const response = await fetch('/api/backup', { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.success) {
+                    messageDiv.innerHTML = `<div class="success">${data.message}: ${data.file}</div>`;
+                    setTimeout(() => messageDiv.innerHTML = '', 5000);
+                } else {
+                    messageDiv.innerHTML = `<div class="error">Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                messageDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function clearAllEmails() {
+            if (!confirm('⚠️ Are you sure you want to delete ALL emails from storage? This action cannot be undone!')) {
+                return;
+            }
+            
+            const messageDiv = document.getElementById('sync-message');
+            messageDiv.innerHTML = '<div class="loading">Clearing all emails...</div>';
+            
+            try {
+                const response = await fetch('/api/emails', { method: 'DELETE' });
+                const data = await response.json();
+                
+                if (data.success) {
+                    messageDiv.innerHTML = `<div class="success">${data.message}</div>`;
+                    setTimeout(() => {
+                        messageDiv.innerHTML = '';
+                        loadStats();
+                        searchEmails();
+                    }, 2000);
+                } else {
+                    messageDiv.innerHTML = `<div class="error">Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                messageDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function searchEmails(event, page = 1) {
+            if (event) {
+                event.preventDefault();
+                const formData = new FormData(event.target);
+                currentFilters = Object.fromEntries(formData.entries());
+                currentPage = 1;
+            }
+            
+            const params = new URLSearchParams({ ...currentFilters, page });
+            
+            document.getElementById('results-loading').style.display = 'block';
+            document.getElementById('results-content').innerHTML = '';
+            
+            try {
+                const response = await fetch(`/api/emails/search?${params}`);
+                const data = await response.json();
+                
+                document.getElementById('results-loading').style.display = 'none';
+                
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    document.getElementById('results-content').innerHTML = `<div class="error">Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('results-loading').style.display = 'none';
+                document.getElementById('results-content').innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        function displayResults(data) {
+            const { emails, pagination } = data;
+            
+            document.getElementById('results-count').textContent = 
+                `${pagination.total} results found (Page ${pagination.page} of ${pagination.totalPages})`;
+            
+            if (emails.length === 0) {
+                document.getElementById('results-content').innerHTML = '<p>No emails found. Try adjusting your search filters.</p>';
+                return;
+            }
+            
+            const html = emails.map(email => {
+                const date = email.internalDate ? new Date(parseInt(email.internalDate)).toLocaleString() : 'N/A';
+                return `
+                    <div class="email-item" onclick="viewEmail('${email.id}')">
+                        <div class="email-header">
+                            <span class="email-from">${escapeHtml(email.from || 'Unknown')}</span>
+                            <span class="email-date">${date}</span>
+                        </div>
+                        <div class="email-subject">${escapeHtml(email.subject || '(No Subject)')}</div>
+                        <div class="email-snippet">${escapeHtml(email.snippet || '')}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('results-content').innerHTML = html;
+            
+            let paginationHtml = '';
+            if (pagination.page > 1) {
+                paginationHtml += `<button onclick="searchEmails(null, ${pagination.page - 1})">Previous</button>`;
+            }
+            paginationHtml += `<span>Page ${pagination.page} of ${pagination.totalPages}</span>`;
+            if (pagination.hasMore) {
+                paginationHtml += `<button onclick="searchEmails(null, ${pagination.page + 1})">Next</button>`;
+            }
+            document.getElementById('pagination').innerHTML = paginationHtml;
+        }
+
+        async function viewEmail(id) {
+            try {
+                const response = await fetch(`/api/emails/${id}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const email = data.email;
+                    const date = email.internalDate ? new Date(parseInt(email.internalDate)).toLocaleString() : 'N/A';
+                    
+                    document.getElementById('modal-body').innerHTML = `
+                        <p><strong>From:</strong> ${escapeHtml(email.from || 'Unknown')}</p>
+                        <p><strong>To:</strong> ${escapeHtml(email.to || 'Unknown')}</p>
+                        <p><strong>Subject:</strong> ${escapeHtml(email.subject || '(No Subject)')}</p>
+                        <p><strong>Date:</strong> ${date}</p>
+                        <hr style="margin: 20px 0;">
+                        <div class="email-body">${escapeHtml(email.body || email.snippet || 'No content')}</div>
+                    `;
+                    
+                    document.getElementById('email-modal').style.display = 'block';
+                }
+            } catch (error) {
+                alert('Error loading email: ' + error.message);
+            }
+        }
+
+        function closeModal(event) {
+            if (!event || event.target.id === 'email-modal') {
+                document.getElementById('email-modal').style.display = 'none';
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
